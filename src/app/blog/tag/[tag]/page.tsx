@@ -1,9 +1,14 @@
-import { getPostsByTag, getAllTags } from "@/utils/blog";
+import {
+  getAllPosts,
+  getPostsByTag,
+  getAllTags,
+  getTagCounts,
+} from "@/utils/blog";
 import BlogCard from "@/components/blog/BlogCard";
+import TagFilter from "@/components/blog/TagFilter";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
-import PaperSheet from "@/components/collage/PaperSheet";
 import Tape from "@/components/collage/Tape";
 
 interface TagPageProps {
@@ -49,6 +54,8 @@ export default async function TagPage({ params }: TagPageProps) {
   }
 
   const posts = getPostsByTag(canonicalTag);
+  const tagCounts = getTagCounts();
+  const totalPosts = getAllPosts().length;
 
   return (
     <div className="grid-paper min-h-screen w-full">
@@ -73,32 +80,11 @@ export default async function TagPage({ params }: TagPageProps) {
           </div>
         </div>
 
-        <PaperSheet tone="butter" className="mb-10 p-5">
-          <h2 className="mb-4 font-display text-sm font-bold uppercase tracking-widest text-ink">
-            All Tags
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/blog"
-              className="inline-block border-2 border-ink bg-sheet px-3 py-1.5 font-mono text-xs font-medium uppercase text-ink shadow-paper-sm transition-transform duration-150 hover:-translate-y-0.5 hover:bg-highlight"
-            >
-              All
-            </Link>
-            {tags.map((tag) => (
-              <Link
-                key={tag}
-                href={`/blog/tag/${tag}`}
-                className={`inline-block border-2 border-ink px-3 py-1.5 font-mono text-xs font-medium uppercase text-ink shadow-paper-sm transition-transform duration-150 hover:-translate-y-0.5 ${
-                  tag.toLowerCase() === canonicalTag.toLowerCase()
-                    ? "bg-highlight"
-                    : "bg-sheet hover:bg-butter"
-                }`}
-              >
-                #{tag}
-              </Link>
-            ))}
-          </div>
-        </PaperSheet>
+        <TagFilter
+          tags={tagCounts}
+          totalPosts={totalPosts}
+          activeTag={canonicalTag}
+        />
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
