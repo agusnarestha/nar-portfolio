@@ -1,8 +1,7 @@
-import { getAllPosts, getAllTags } from "@/utils/blog";
+import { getAllPosts, getTagCounts } from "@/utils/blog";
 import BlogCard from "@/components/blog/BlogCard";
-import Link from "next/link";
+import TagFilter from "@/components/blog/TagFilter";
 import { Metadata } from "next";
-import PaperSheet from "@/components/collage/PaperSheet";
 import Tape from "@/components/collage/Tape";
 
 export const metadata: Metadata = {
@@ -29,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   const posts = getAllPosts();
-  const tags = getAllTags();
+  const tags = getTagCounts();
 
   return (
     <div className="grid-paper min-h-screen w-full">
@@ -51,29 +50,7 @@ export default function BlogPage() {
             and technology.
           </p>
 
-          <PaperSheet tone="butter" className="mb-12 p-5">
-            <h2 className="mb-4 font-display text-sm font-bold uppercase tracking-widest text-ink">
-              Filter by Tags
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                key="all"
-                href="/blog"
-                className="inline-block border-2 border-ink bg-highlight px-3 py-1.5 font-mono text-xs font-medium uppercase text-ink shadow-paper-sm transition-transform duration-150 hover:-translate-y-0.5"
-              >
-                All
-              </Link>
-              {tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/blog/tag/${tag}`}
-                  className="inline-block border-2 border-ink bg-sheet px-3 py-1.5 font-mono text-xs font-medium uppercase text-ink shadow-paper-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-butter"
-                >
-                  #{tag}
-                </Link>
-              ))}
-            </div>
-          </PaperSheet>
+          <TagFilter tags={tags} totalPosts={posts.length} />
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {posts.map((post) => (

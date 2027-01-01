@@ -42,22 +42,42 @@ export function getPostsByTag(tag: string): BlogPost[] {
   );
 }
 
-export function getAllTags(): string[] {
+export interface TagCount {
+  tag: string;
+  count: number;
+}
+
+export function getTagCounts(): TagCount[] {
   const posts = getAllPosts();
-  const tagsMap = new Map<string, string>();
+  const tagsMap = new Map<string, { tag: string; count: number }>();
 
   posts.forEach((post) => {
+    const seenInPost = new Set<string>();
     post.tags.forEach((tag) => {
       const key = tag.toLowerCase();
-      if (!tagsMap.has(key)) {
-        tagsMap.set(key, tag);
+      if (seenInPost.has(key)) return;
+      seenInPost.add(key);
+
+      const existing = tagsMap.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        tagsMap.set(key, { tag, count: 1 });
       }
     });
   });
 
-  return Array.from(tagsMap.values()).sort((a, b) =>
-    a.toLowerCase().localeCompare(b.toLowerCase())
+  return Array.from(tagsMap.values()).sort(
+    (a, b) =>
+      b.count - a.count ||
+      a.tag.toLowerCase().localeCompare(b.tag.toLowerCase())
   );
+}
+
+export function getAllTags(): string[] {
+  return getTagCounts()
+    .map(({ tag }) => tag)
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 }
 
 export function getPostBySlug(slug: string): BlogPost | null {
